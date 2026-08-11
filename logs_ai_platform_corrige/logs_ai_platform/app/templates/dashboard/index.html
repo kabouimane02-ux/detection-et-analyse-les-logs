@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<h3 class="mb-4"><i class="fa-solid fa-gauge"></i> Tableau de bord</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between">
+                <div><div class="text-muted small">Total des logs</div><h3>{{ total_logs }}</h3></div>
+                <i class="fa-solid fa-file-lines icone text-primary"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between">
+                <div><div class="text-muted small">Erreurs détectées</div><h3 class="text-danger">{{ total_erreurs }}</h3></div>
+                <i class="fa-solid fa-circle-exclamation icone text-danger"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between">
+                <div><div class="text-muted small">Avertissements</div><h3 class="text-warning">{{ total_avertissements }}</h3></div>
+                <i class="fa-solid fa-triangle-exclamation icone text-warning"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between">
+                <div><div class="text-muted small">Alertes nouvelles</div><h3 class="text-dark">{{ alertes_nouvelles }}</h3></div>
+                <i class="fa-solid fa-bell icone text-secondary"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card card-stat p-3">
+            <h6 class="mb-3">Répartition par niveau</h6>
+            <canvas id="chartNiveaux" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-stat p-3">
+            <h6 class="mb-3">Répartition par gravité (analyses IA)</h6>
+            <canvas id="chartGravite" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-stat p-3">
+            <h6 class="mb-3">Activité des 7 derniers jours</h6>
+            <canvas id="chartActivite" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card card-stat">
+    <div class="card-header bg-white fw-bold">Historique des dernières analyses IA</div>
+    <div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr><th>Date</th><th>Log</th><th>Gravité</th><th>Anomalie</th><th>Cause probable</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for a in dernieres_analyses %}
+            <tr>
+                <td>{{ a.date_analyse.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ a.log.nom_fichier }}</td>
+                <td><span class="badge badge-gravite-{{ a.gravite }}">{{ a.gravite }}</span></td>
+                <td>{% if a.anomalie_detectee %}<span class="badge bg-danger">Oui</span>{% else %}<span class="badge bg-success">Non</span>{% endif %}</td>
+                <td>{{ a.cause_probable }}</td>
+                <td><a href="{{ url_for('logs.detail', log_id=a.log_id) }}" class="btn btn-sm btn-outline-primary">Voir</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">Aucune analyse pour le moment. Importez un fichier de logs pour commencer.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const couleurs = {
+    info: '#6c8ebf', warning: '#e0972f', error: '#d64545', critical: '#8b0000', debug: '#95a5a6',
+    faible: '#6c8ebf', moyenne: '#e0972f', 'élevée': '#d64545'
+};
+
+const dataNiveaux = {{ repartition_niveaux | tojson }};
+new Chart(document.getElementById('chartNiveaux'), {
+    type: 'doughnut',
+    data: {
+        labels: Object.keys(dataNiveaux),
+        datasets: [{ data: Object.values(dataNiveaux), backgroundColor: Object.keys(dataNiveaux).map(k => couleurs[k] || '#ccc') }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+const dataGravite = {{ repartition_gravite | tojson }};
+new Chart(document.getElementById('chartGravite'), {
+    type: 'pie',
+    data: {
+        labels: Object.keys(dataGravite),
+        datasets: [{ data: Object.values(dataGravite), backgroundColor: Object.keys(dataGravite).map(k => couleurs[k] || '#ccc') }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+const activite = {{ activite_7j | tojson }};
+new Chart(document.getElementById('chartActivite'), {
+    type: 'line',
+    data: {
+        labels: activite.map(a => a.jour),
+        datasets: [{ label: 'Logs importés', data: activite.map(a => a.nombre), borderColor: '#2e5aa8', backgroundColor: 'rgba(46,90,168,0.15)', fill: true, tension: 0.3 }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}

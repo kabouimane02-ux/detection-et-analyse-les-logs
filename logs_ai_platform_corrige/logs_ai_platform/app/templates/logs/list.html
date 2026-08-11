@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titre %}Logs importés{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3><i class="fa-solid fa-list"></i> Logs importés</h3>
+    <a href="{{ url_for('logs.importer') }}" class="btn btn-primary"><i class="fa-solid fa-upload"></i> Importer</a>
+</div>
+
+<form method="GET" class="card card-stat p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-3"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Recherche libre (contenu, fichier)"></div>
+        <div class="col-md-2">
+            <select name="niveau" class="form-select">
+                <option value="">Tous niveaux</option>
+                {% for n in ['info','warning','error','critical'] %}
+                <option value="{{ n }}" {% if niveau == n %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2"><input type="text" name="source" value="{{ source }}" class="form-control" placeholder="Source"></div>
+        <div class="col-md-2"><input type="date" name="date_debut" value="{{ date_debut }}" class="form-control"></div>
+        <div class="col-md-2"><input type="date" name="date_fin" value="{{ date_fin }}" class="form-control"></div>
+        <div class="col-md-1"><button class="btn btn-outline-primary w-100"><i class="fa-solid fa-filter"></i></button></div>
+    </div>
+</form>
+
+<div class="card card-stat">
+<div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-light">
+        <tr><th>Fichier</th><th>Source</th><th>Niveau</th><th>Importé le</th><th>Par</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for log in logs %}
+        <tr>
+            <td>{{ log.nom_fichier }}</td>
+            <td>{{ log.source or '-' }}</td>
+            <td><span class="badge badge-niveau-{{ log.niveau }}">{{ log.niveau }}</span></td>
+            <td>{{ log.date_import.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ log.importe_par.nom }}</td>
+            <td class="text-end">
+                <a href="{{ url_for('logs.detail', log_id=log.id) }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-eye"></i></a>
+                <form method="POST" action="{{ url_for('logs.supprimer', log_id=log.id) }}" class="d-inline" onsubmit="return confirm('Confirmer la suppression ?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aucun log ne correspond à ces critères.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+
+{% if pagination and pagination.pages > 1 %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                <li class="page-item {{ 'active' if p == pagination.page }}">
+                    <a class="page-link" href="{{ url_for('logs.liste', page=p, q=q, niveau=niveau, source=source, date_debut=date_debut, date_fin=date_fin) }}">{{ p }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

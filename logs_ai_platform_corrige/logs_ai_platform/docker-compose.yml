@@ -1,0 +1,81 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: logs_ai_web:latest
+    container_name: logs_ai_web
+    restart: unless-stopped
+    environment:
+      FLASK_APP: run.py
+      SECRET_KEY: ${SECRET_KEY:-change-moi-en-production}
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER:-logsuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-logspassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-logs_ai_db}
+      # Correction : le conteneur possède maintenant une vraie base MySQL,
+      # donc on force USE_SQLITE=0 explicitement. Sans cette ligne, la valeur
+      # USE_SQLITE=1 du fichier .env (prévue pour le mode local sans Docker,
+      # voir README §4) était relue par python-dotenv à l'intérieur du
+      # conteneur et empêchait silencieusement toute connexion à MySQL.
+      USE_SQLITE: "0"
+      USE_OLLAMA: ${USE_OLLAMA:-0}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama2}
+      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-30}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - logs_ai_network
+
+  db:
+    build:
+      context: ./db
+      dockerfile: Dockerfile
+    image: logs_ai_db:latest
+    container_name: logs_ai_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-logs_ai_db}
+      MYSQL_USER: ${MYSQL_USER:-logsuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-logspassword}
+    # Port non publié vers l'hôte par défaut : seul le réseau interne
+    # logs_ai_network en a besoin. Décommentez si un accès MySQL depuis
+    # l'hôte est nécessaire en développement.
+    # ports:
+    #   - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - logs_ai_network
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    image: logs_ai_nginx:latest
+    container_name: logs_ai_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - logs_ai_network
+
+networks:
+  logs_ai_network:
+    driver: bridge
+
+volumes:
+  mysql_data:

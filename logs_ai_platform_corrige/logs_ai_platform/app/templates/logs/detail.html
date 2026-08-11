@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}Détail du log — {{ log.nom_fichier }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3><i class="fa-solid fa-file-lines"></i> {{ log.nom_fichier }}</h3>
+    <form method="POST" action="{{ url_for('logs.reanalyser', log_id=log.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-primary"><i class="fa-solid fa-rotate"></i> Relancer l'analyse IA</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="card card-stat p-3"><div class="text-muted small">Source</div><div class="fw-bold">{{ log.source or '-' }}</div></div></div>
+    <div class="col-md-3"><div class="card card-stat p-3"><div class="text-muted small">Niveau</div><span class="badge badge-niveau-{{ log.niveau }}">{{ log.niveau }}</span></div></div>
+    <div class="col-md-3"><div class="card card-stat p-3"><div class="text-muted small">Importé le</div><div class="fw-bold">{{ log.date_import.strftime('%d/%m/%Y %H:%M') }}</div></div></div>
+    <div class="col-md-3"><div class="card card-stat p-3"><div class="text-muted small">Importé par</div><div class="fw-bold">{{ log.importe_par.nom }}</div></div></div>
+</div>
+
+<div class="card card-stat mb-3">
+    <div class="card-header bg-white fw-bold">Contenu brut</div>
+    <div class="card-body">
+        <div class="log-content-box">{{ log.contenu }}</div>
+    </div>
+</div>
+
+<div class="card card-stat">
+    <div class="card-header bg-white fw-bold">Historique des analyses IA</div>
+    <div class="card-body">
+        {% for a in analyses %}
+        <div class="border rounded p-3 mb-2">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="badge badge-gravite-{{ a.gravite }}">{{ a.gravite }}</span>
+                    {% if a.anomalie_detectee %}<span class="badge bg-danger">Anomalie détectée</span>{% else %}<span class="badge bg-success">Normal</span>{% endif %}
+                    <span class="text-muted small ms-2">score: {{ a.score_anomalie }}</span>
+                </div>
+                <div class="text-muted small">{{ a.date_analyse.strftime('%d/%m/%Y %H:%M') }}</div>
+            </div>
+            <div class="mt-2"><strong>Cause probable :</strong> {{ a.cause_probable }}</div>
+            <div><strong>Recommandation :</strong> {{ a.recommandation }}</div>
+            <pre class="small text-muted mt-2 mb-0">{{ a.resultat }}</pre>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Aucune analyse disponible.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

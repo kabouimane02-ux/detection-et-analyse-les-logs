@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titre %}Alertes{% endblock %}
+{% block contenu %}
+<h3 class="mb-3"><i class="fa-solid fa-bell"></i> Alertes</h3>
+
+<form method="GET" class="card card-stat p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="statut" class="form-select">
+                <option value="">Tous statuts</option>
+                {% for s in ['nouvelle','vue','traitee'] %}
+                <option value="{{ s }}" {% if statut == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="niveau" class="form-select">
+                <option value="">Tous niveaux</option>
+                {% for n in ['faible','moyenne','élevée'] %}
+                <option value="{{ n }}" {% if niveau == n %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="fa-solid fa-filter"></i> Filtrer</button></div>
+    </div>
+</form>
+
+<div class="card card-stat">
+<div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-light">
+        <tr><th>Date</th><th>Niveau</th><th>Description</th><th>Statut</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for a in alertes %}
+        <tr>
+            <td>{{ a.date_alerte.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td><span class="badge badge-gravite-{{ a.niveau }}">{{ a.niveau }}</span></td>
+            <td>{{ a.description }}</td>
+            <td><span class="badge bg-{{ 'danger' if a.statut == 'nouvelle' else ('warning' if a.statut == 'vue' else 'success') }}">{{ a.statut }}</span></td>
+            <td class="text-end">
+                <a href="{{ url_for('logs.detail', log_id=a.analyse.log_id) }}" class="btn btn-sm btn-outline-primary">Voir le log</a>
+                {% if a.statut != 'traitee' %}
+                <form method="POST" action="{{ url_for('alerts.changer_statut', alerte_id=a.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="statut" value="{{ 'vue' if a.statut == 'nouvelle' else 'traitee' }}">
+                    <button class="btn btn-sm btn-outline-success">
+                        {{ 'Marquer vue' if a.statut == 'nouvelle' else 'Marquer traitée' }}
+                    </button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucune alerte.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

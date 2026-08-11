@@ -1,0 +1,8 @@
+2026-08-01 10:12:03 INFO GET /accueil 200 OK depuis 192.168.1.10
+2026-08-01 10:12:07 INFO GET /produits 200 OK depuis 192.168.1.11
+2026-08-01 10:13:44 WARNING Connexion lente vers la base de données (timeout partiel)
+2026-08-01 10:14:02 ERROR Exception non gérée: NullReferenceException sur /panier
+2026-08-01 10:14:05 ERROR Database connection failed: connection refused
+2026-08-01 10:15:00 INFO GET /accueil 200 OK depuis 192.168.1.10
+2026-08-01 10:16:33 CRITICAL Out of memory: le service a été redémarré automatiquement
+2026-08-01 10:17:01 INFO GET /contact 200 OK depuis 192.168.1.15

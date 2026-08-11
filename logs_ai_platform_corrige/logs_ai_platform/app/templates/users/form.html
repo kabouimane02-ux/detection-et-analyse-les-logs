@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<h3 class="mb-3">{{ titre }}</h3>
+<div class="card card-stat p-4" style="max-width: 550px;">
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+        <label class="form-label">{{ form.nom.label }}</label>
+        {{ form.nom(class="form-control") }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">{{ form.email.label }}</label>
+        {{ form.email(class="form-control") }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">{{ form.mot_de_passe.label }}</label>
+        {{ form.mot_de_passe(class="form-control") }}
+        <div class="form-text">{{ form.mot_de_passe.description }}</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">{{ form.confirmer_mot_de_passe.label }}</label>
+        {{ form.confirmer_mot_de_passe(class="form-control") }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">{{ form.role.label }}</label>
+        {{ form.role(class="form-select") }}
+    </div>
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('auth.liste_utilisateurs') }}" class="btn btn-outline-secondary">Annuler</a>
+</form>
+</div>
+{% endblock %}

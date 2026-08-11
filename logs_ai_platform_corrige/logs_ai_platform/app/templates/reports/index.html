@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Rapports{% endblock %}
+{% block contenu %}
+<h3 class="mb-3"><i class="fa-solid fa-file-export"></i> Génération de rapports</h3>
+<div class="card card-stat p-4" style="max-width: 600px;">
+    <p class="text-muted">Exporter l'ensemble des logs et de leurs dernières analyses IA (limité aux 1000 plus récents).</p>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('reports.export_pdf') }}" class="btn btn-danger"><i class="fa-solid fa-file-pdf"></i> Export PDF</a>
+        <a href="{{ url_for('reports.export_csv') }}" class="btn btn-success"><i class="fa-solid fa-file-csv"></i> Export CSV</a>
+        <a href="{{ url_for('reports.export_excel') }}" class="btn btn-primary"><i class="fa-solid fa-file-excel"></i> Export Excel</a>
+    </div>
+</div>
+{% endblock %}

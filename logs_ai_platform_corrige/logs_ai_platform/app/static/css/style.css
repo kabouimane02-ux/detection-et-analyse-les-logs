@@ -1,0 +1,66 @@
+:root {
+    --bleu-fonce: #1a3a6b;
+    --bleu: #2e5aa8;
+    --vert: #1f9d55;
+    --rouge: #d64545;
+    --orange: #e0972f;
+}
+
+body {
+    background-color: #f4f6fb;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.app-navbar {
+    background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu));
+}
+
+.card-stat {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    transition: transform .15s ease;
+}
+.card-stat:hover { transform: translateY(-3px); }
+
+.card-stat .icone {
+    font-size: 1.8rem;
+    opacity: .85;
+}
+
+.badge-niveau-info { background-color: #6c8ebf; }
+.badge-niveau-warning { background-color: var(--orange); }
+.badge-niveau-error { background-color: var(--rouge); }
+.badge-niveau-critical { background-color: #8b0000; }
+
+.badge-gravite-faible { background-color: #6c8ebf; }
+.badge-gravite-moyenne { background-color: var(--orange); }
+.badge-gravite-élevée { background-color: var(--rouge); }
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu));
+}
+
+.login-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    max-width: 420px;
+    width: 100%;
+}
+
+.log-content-box {
+    background-color: #0d1117;
+    color: #d1d5db;
+    font-family: "Courier New", monospace;
+    font-size: 0.85rem;
+    padding: 1rem;
+    border-radius: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}

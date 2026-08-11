@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Gestion des utilisateurs{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3><i class="fa-solid fa-users-gear"></i> Gestion des utilisateurs</h3>
+    <a href="{{ url_for('auth.creer_utilisateur') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nouvel utilisateur</a>
+</div>
+<div class="card card-stat">
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+        <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Créé le</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for u in utilisateurs %}
+        <tr>
+            <td>{{ u.nom }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge bg-{{ 'primary' if u.is_admin else 'secondary' }}">{{ 'Administrateur' if u.is_admin else 'Analyste' }}</span></td>
+            <td>
+                <form method="POST" action="{{ url_for('auth.toggle_actif', utilisateur_id=u.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-{{ 'success' if u.actif else 'secondary' }}">
+                        {{ 'Actif' if u.actif else 'Désactivé' }}
+                    </button>
+                </form>
+            </td>
+            <td>{{ u.date_creation.strftime('%d/%m/%Y') }}</td>
+            <td class="text-end">
+                <a href="{{ url_for('auth.modifier_utilisateur', utilisateur_id=u.id) }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a>
+                {% if u.id != current_user.id %}
+                <form method="POST" action="{{ url_for('auth.supprimer_utilisateur', utilisateur_id=u.id) }}" class="d-inline" onsubmit="return confirm('Confirmer la suppression ?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aucun utilisateur.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

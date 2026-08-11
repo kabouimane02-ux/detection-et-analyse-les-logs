@@ -1,0 +1,6 @@
+[
+  {"timestamp": "2026-08-01T11:00:00", "level": "info", "source": "api-gateway", "message": "Requête traitée avec succès /api/v1/orders"},
+  {"timestamp": "2026-08-01T11:00:05", "level": "warning", "source": "api-gateway", "message": "Réponse lente détectée sur /api/v1/orders (2.3s)"},
+  {"timestamp": "2026-08-01T11:00:10", "level": "error", "source": "api-gateway", "message": "Erreur SQL: syntax error near SELECT"},
+  {"timestamp": "2026-08-01T11:00:12", "level": "info", "source": "api-gateway", "message": "Requête traitée avec succès /api/v1/users"}
+]
